@@ -4,11 +4,13 @@
 
 The Gold Layer is the business-level data representation, structured to support analytical and reporting use cases. It consists of **dimension tables** and **fact tables** for specific business metrics.
 
+
 |**Table**|**Type**|**Purpose**|
 |-|-|-|
 |**gold.dim\_customers**|Dimension|Customer details enriched with demographic and geographic data|
 |**gold.dim\_products**|Dimension|Products and their attributes|
 |**gold.fact\_sales**|Fact|Transactional sales data for analytical purposes|
+
 
 ## 1\. gold.dim\_customers
 
@@ -27,6 +29,7 @@ The Gold Layer is the business-level data representation, structured to support 
 |birthdate|DATE|The date of birth of the customer, formatted as YYYY-MM-DD (e.g., 1971-10-06).|
 |create\_date|DATE|The date and time when the customer record was created in the system.|
 
+
 ## 2\. gold.dim\_products
 
 **Purpose:** Provides information about the products and their attributes.
@@ -44,6 +47,7 @@ The Gold Layer is the business-level data representation, structured to support 
 |cost|INT|The cost or base price of the product, measured in monetary units.|
 |product\_line|NVARCHAR(50)|The specific product line or series to which the product belongs (e.g., Road, Mountain).|
 |start\_date|DATE|The date when the product became available for sale or use, stored in \[text truncated in the source file]|
+
 
 ## 3\. gold.fact\_sales
 
