@@ -10,7 +10,7 @@ This project demonstrates a comprehensive data warehousing and analytics solutio
 This solution follows the **Medallion Architecture** (**Bronze**, **Silver**, and **Gold** layers) implemented in **SQL Server**:
 
 
-![Architecture des données](docs/project_data_architecture.jpg)
+
 
 - **Bronze Layer:** Raw ingestion of CSV source files from ERP and CRM systems without transformation.
 - **Silver Layer:** Data cleansing, standardization, deduplication, and normalization.
