@@ -9,7 +9,7 @@ This project demonstrates a comprehensive data warehousing and analytics solutio
 
 This solution follows the **Medallion Architecture** (**Bronze**, **Silver**, and **Gold** layers) implemented in **SQL Server**:
 
-![Architecture des données](docs/project_data_architecture.jpg)
+![Architecture des données](docs/project_data_architecture.svg)
 
 
 
