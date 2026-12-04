@@ -31,3 +31,7 @@ This document outlines the key engineering choices, data quality fixes, and busi
       'n/a'
   ) AS gender
   ```
+#### 2. Source Selection for the `category` Attribute (`gold.dim_products`)
+- **Context:** Both the CRM product table (`silver.crm_prd_info`) and the ERP category master (`silver.erp_px_cat_g1v2`) contain product classification attributes. However, `silver.crm_prd_info` tracks commercial product lines (`prd_line`)—which includes a generic `'Other Sales'` bucket—rather than a true product taxonomy.
+- **Decision:** Designated the ERP system (`silver.erp_px_cat_g1v2`) as the authoritative source for `category`, `subcategory`, and `maintenance`, while retaining `prd_line` from the CRM (`silver.crm_prd_info`) as a separate `product_line` attribute.
+- **Rationale:** Separating commercial sales lines (CRM) from the official product catalog hierarchy (ERP) preserves dimensional integrity in `gold.dim_products` and prevents conflating sales-channel groupings (`'Other Sales'`) with core product categories during downstream BI slicing.
