@@ -14,6 +14,7 @@ This document outlines the key engineering choices, data quality fixes, and busi
   - **Auditability & Resilience:** If a dimension lookup returns `NULL` due to an upstream master data gap, the transaction remains visible in the Gold layer for auditing and fallback handling (`COALESCE`), rather than disappearing from executive reports.
 
 ---
+
 ### 2. Standardization of the `gender` Attribute (`gold.dim_customers`)
 - **Context:** Discrepancies exist between CRM (`cst_gndr`) and ERP (`gen`) records, including `NULL` values and `'n/a'` string placeholders.
 - **Decision:** Defined the CRM system as the **Master Source**, falling back to ERP only when CRM data is missing or explicitly marked `'n/a'`.
@@ -26,17 +27,12 @@ This document outlines the key engineering choices, data quality fixes, and busi
       WHEN ci.cst_gndr != 'n/a' THEN ci.cst_gndr
       ELSE COALESCE(ca.gen, 'n/a')
   END AS gender
-  ```
 
-  *My refactored production query:*
-  ```sql
   COALESCE(
-      NULLIF(ci.cst_gndr, 'n/a'),
-      NULLIF(ca.gen, 'n/a'),
-      'n/a'
-  ) AS gender
-  ```
-
+    NULLIF(ci.cst_gndr, 'n/a'),
+    NULLIF(ca.gen, 'n/a'),
+    'n/a'
+) AS gender
 ---
 
 ### 3. Source Selection for the `category` Attribute (`gold.dim_products`)
@@ -47,6 +43,6 @@ This document outlines the key engineering choices, data quality fixes, and busi
 ---
 
 ### 4. Handling Orphaned Product Categories (`gold.dim_products`)
-- **Context:** Post-load data quality checks on `gold.dim_products` revealed **7 pedal products** with `NULL` values in `category` and `subcategory`. Root-cause analysis showed that while these products exist in the CRM (`silver.crm_prd_info`) with a valid `prd_line`, their category keys are missing from the ERP category master (`silver.erp_px_cat_g1v2`).
-- **Decision:** Identified the missing ERP master records (`Components` / `Pedals`) and prevented `NULL` dimension members from propagating into BI reports by applying explicit fallback handling (`COALESCE(..., 'n/a')` or mapped `'Components'`), while flagging the 7 SKUs for upstream ERP Master Data remediation.
+- **Context:** Post-load data quality checks on `gold.dim_products` revealed **7 pedal products** (`product_key` `552` to `558`) with `NULL` values in `category` and `subcategory`. Root-cause analysis showed that while these products exist in the CRM (`silver.crm_prd_info`) with a valid `prd_line`, their category keys are missing from the ERP category master (`silver.erp_px_cat_g1v2`). Querying `gold.fact_sales` (`WHERE product_key BETWEEN 552 AND 558`) confirmed **0 historical sales** for these items.
+- **Decision:** Identified the missing ERP master records (`Components` / `Pedals`), verified zero downstream revenue distortion, and prevented `NULL` dimension members from propagating into BI reports by applying explicit fallback handling (`COALESCE(..., 'n/a')` or mapped `'Components'`), while flagging the 7 SKUs for upstream ERP Master Data remediation.
 - **Rationale:** Unhandled `NULL` attributes in dimension tables generate `(Blank)` buckets in downstream BI visuals and skew category-level aggregations. Documenting and isolating the gap bridges technical ETL execution with real-world Master Data Management (MDM) governance.
