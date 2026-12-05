@@ -1,3 +1,4 @@
+
 # Technical Decisions & Transformation Log
 
 This document outlines the key engineering choices, data quality fixes, and business rules implemented across the Silver and Gold layers.
@@ -7,6 +8,7 @@ This document outlines the key engineering choices, data quality fixes, and busi
 ## Gold Layer (`gold.*`)
 
 ### 1. Fact-Driven Join Strategy (`gold.fact_sales`)
+
 - **Context:** Building the Gold sales view requires enriching transactional records from `silver.crm_sales_details` with surrogate keys and attributes from the customer (`gold.dim_customers`) and product (`gold.dim_products`) dimensions.
 - **Decision:** Anchored the query on the fact table (`silver.crm_sales_details`) as the driving table and used **`LEFT JOIN`** (rather than `INNER JOIN`) to link all dimension tables.
 - **Rationale:**
@@ -16,23 +18,29 @@ This document outlines the key engineering choices, data quality fixes, and busi
 ---
 
 ### 2. Standardization of the `gender` Attribute (`gold.dim_customers`)
+
 - **Context:** Discrepancies exist between CRM (`cst_gndr`) and ERP (`gen`) records, including `NULL` values and `'n/a'` string placeholders.
 - **Decision:** Defined the CRM system as the **Master Source**, falling back to ERP only when CRM data is missing or explicitly marked `'n/a'`.
 - **My Refactoring & Rationale:** While the initial reference implementation relied on a `CASE WHEN` statement, I refactored it into a declarative `COALESCE` + `NULLIF` pattern. This eliminates SQL tri-valued logic pitfalls (where `NULL != 'n/a'` evaluates to `UNKNOWN`) and treats placeholders and true `NULL`s uniformly across both source systems.
+
 - **SQL Comparison:**
+
+  **Initial reference query**
   ```sql
-  -- Initial reference query
   CASE
       WHEN ci.cst_gndr != 'n/a' THEN ci.cst_gndr
       ELSE COALESCE(ca.gen, 'n/a')
   END AS gender
+  ```
 
-  -- My refactored production query
+  **My refactored production query**
+  ```sql
   COALESCE(
       NULLIF(ci.cst_gndr, 'n/a'),
       NULLIF(ca.gen, 'n/a'),
       'n/a'
   ) AS gender
+  ```
 
 ### 3. Source Selection for the `category` Attribute (`gold.dim_products`)
 - **Context:** Both the CRM product table (`silver.crm_prd_info`) and the ERP category master (`silver.erp_px_cat_g1v2`) contain product classification attributes. However, `silver.crm_prd_info` tracks commercial product lines (`prd_line`)—which includes a generic `'Other Sales'` bucket—rather than a true product taxonomy.
