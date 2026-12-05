@@ -26,13 +26,13 @@ This document outlines the key engineering choices, data quality fixes, and busi
   CASE
       WHEN ci.cst_gndr != 'n/a' THEN ci.cst_gndr
       ELSE COALESCE(ca.gen, 'n/a')
-  END AS gender
-  
-  COALESCE(
+  END AS gender   ```
+    ```
+COALESCE(
     NULLIF(ci.cst_gndr, 'n/a'),
     NULLIF(ca.gen, 'n/a'),
     'n/a'
-) AS gender
+) AS gender   ```
 ---
 
 ### 3. Source Selection for the `category` Attribute (`gold.dim_products`)
